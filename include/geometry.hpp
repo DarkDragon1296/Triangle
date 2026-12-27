@@ -119,12 +119,12 @@ struct ObjsData {
 };
 
 void calculate_intersections(ObjsData &objs);
-void get_intersection_points(ObjsData &objs, const size_t i1, const size_t i2);
+bool get_intersection_points(ObjsData &objs, const size_t i1, const size_t i2);
 int  get_intersection_dim   (const Plane pl1, const Plane pl2);
 bool get_3d_segment         (const TrData &tr_data, const size_t i1,
                              const size_t i2, Segment3D &seg_3d);
 bool get_line               (const Plane &tr1, const Plane &tr2, Line &line);
-bool get_1d_segment         (Triangle tr, Line line, Segment1D &seg1);
+bool get_1d_segment         (const Triangle &tr, const Line &line, Segment1D &seg1);
 bool get_1d_intersection_segment(Segment1D seg1, Segment1D seg2,
                                  Segment1D &seg_res); // TODO: another name?
 Segment3D segment_transform_1d_3d(Line line, Segment1D seg_1d);

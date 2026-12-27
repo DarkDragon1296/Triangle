@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <iostream>
 
+//#define CALCULATE_SEGMENTS
 namespace gmt {
 
 static inline bool fequals(float a, float b);
@@ -37,7 +38,12 @@ void calculate_intersections(ObjsData &obj) {
                 continue;
             }
 
-            get_intersection_points(obj, i, j);
+            bool is_intersect = get_intersection_points(obj, i, j);
+
+            if (is_intersect) {
+                /* Add some data to bit mask */
+                break;
+            }
         }
     }
 }
@@ -63,25 +69,22 @@ size_t find_max_bx_index(const TrData &tr_data, size_t i) {
     return max_index;
 }
 
-void get_intersection_points(ObjsData &objs, const size_t i1, const size_t i2) {
+bool get_intersection_points(ObjsData &objs, const size_t i1, const size_t i2) {
     int dim = get_intersection_dim(objs.tr_data.get_pl(i1),
                                    objs.tr_data.get_pl(i2));
     if (dim == 1) {
         Segment3D segment;
         bool is_exist = get_3d_segment(objs.tr_data, i1, i2, segment);
 
-        if (is_exist)
-            objs.int_seg.push_back(segment);
+        #ifdef CALCULATE_SEGMENTS
+            if (is_exist)
+                objs.int_seg.push_back(segment);
+        #endif
 
-    } else if (dim == 2) {
-#if 1
-        std::vector<Triangle> int_tr;
-        bool is_exist = get_int_triangle(objs.tr_data, i1, i2, int_tr);
-
-        if (is_exist)
-            objs.int_tr.insert(objs.int_tr.end(), int_tr.begin(), int_tr.end());
-#endif
+        return true;
     }
+
+    return false;
 }
 
 bool get_int_triangle(const TrData &tr_data, const size_t i1, const size_t i2,
@@ -90,7 +93,7 @@ bool get_int_triangle(const TrData &tr_data, const size_t i1, const size_t i2,
     std::vector<glm::vec2> dots{};
 
     #if 0
-    convert_tr_3d_2d();
+    Triangle2D tr = convert_tr_3d_2d(tr_data);
     get_int_tr_dots(tr_data, i1, i2, dots);
 
     #endif
@@ -158,8 +161,12 @@ bool get_3d_segment(const TrData &tr_data, const size_t i1,
 
     bool is_exist = get_1d_intersection_segment(seg1, seg2, seg_1d_res);
 
-    if (is_exist)
+    if (!is_exist)
+        return false;
+
+    #ifdef CALCULATE_SEGMENTS
         seg_3d = segment_transform_1d_3d(line, seg_1d_res);
+    #endif
 
     return true;
 }
@@ -186,40 +193,59 @@ bool get_line(const Plane &pl1, const Plane &pl2, Line &line) {
     return true;
 }
 
-bool get_1d_segment(Triangle tr, Line line, Segment1D &seg) {
-    int segment_counter = 0;
+bool get_1d_segment(const Triangle &tr, const Line &line, Segment1D &seg) {
+    glm::vec3 n = glm::cross(tr.dots[1] - tr.dots[0], tr.dots[2] - tr.dots[0]);
+    glm::vec3 perp = glm::cross(n, line.e);
+    float perp_len = glm::length(perp);
 
-    for (int i = 0; i < 3; i++) {
-        glm::vec3 b = tr.dots[i % 3] - line.offset;
-        glm::vec3 dir = tr.dots[(i + 1) % 3] - tr.dots[i % 3];
-        glm::vec3 v = glm::cross(dir, line.e);
-        float det = glm::dot(v, v);
+    if (fequals(perp_len, 0.0f))
+        return false;
 
-        if (fequals(det, 0.0f)) {
-            std::cout << "Error in segment finding!" << std::endl;
-            return false;
-        }
+    perp /= perp_len;
 
-        float s = -glm::dot(glm::cross(b, line.e), v) / det;
-        float t = -glm::dot(glm::cross(b, dir   ), v) / det;
+    float sides[3];
+    for (int i = 0; i < 3; ++i)
+        sides[i] = glm::dot(tr.dots[i] - line.offset, perp);
 
-        if (!fequals(glm::length(b + s * dir - t * line.e), 0.0f))
-            continue;
-
-        if (s <= 1.0f && s >= 0.0f) {
-            seg.dots[segment_counter] = t;
-            segment_counter++;
-        }
-
-        if (segment_counter == 2 && fequals(seg.dots[0], seg.dots[1]))
-            segment_counter--;
-
-        if (segment_counter == 2)
-            break;
+    if (!fequals(sides[0], 0.0f) &&
+        !fequals(sides[1], 0.0f) &&
+        !fequals(sides[2], 0.0f) &&
+        ((sides[0] > 0 && sides[1] > 0 && sides[2] > 0) ||
+         (sides[0] < 0 && sides[1] < 0 && sides[2] < 0)))
+    {
+        return false;
     }
 
-    if (segment_counter < 2)
+    float dd = glm::dot(line.e, line.e);
+    float ts[6];
+    int cnt = 0;
+
+    for (int i = 0; i < 3; ++i) {
+        int j = (i + 1) % 3;
+        float sa = sides[i], sb = sides[j];
+
+        if (fequals(sa, 0.0f)) {
+            ts[cnt] = glm::dot(tr.dots[i] - line.offset, line.e) / dd;
+            cnt++;
+        } else if (!fequals(sb, 0.0f) && sa * sb < 0) {
+            float s = sa / (sa - sb);
+            glm::vec3 P = tr.dots[i] + s * (tr.dots[j] - tr.dots[i]);
+            ts[cnt] = glm::dot(P - line.offset, line.e) / dd;
+            cnt++;
+        }
+    }
+
+    if (cnt == 0)
         return false;
+
+    float tmin = ts[0], tmax = ts[0];
+    for (int i = 1; i < cnt; ++i) {
+        if (ts[i] < tmin) tmin = ts[i];
+        if (ts[i] > tmax) tmax = ts[i];
+    }
+
+    seg.dots[0] = tmin;
+    seg.dots[1] = tmax;
 
     return true;
 }

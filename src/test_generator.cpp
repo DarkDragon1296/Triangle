@@ -7,11 +7,11 @@ namespace test_gen {
 using namespace gmt;
 
 void TEST_OBJECTS(ObjsData &objs_data) {
-    #if 0
-    generate_triangle_test(objs_data.batch);
+    #if 1
+    generate_triangle_test(objs_data.tr_data);
     #endif
 
-    #if 1
+    #if 0
     generate_triangle_field(objs_data.tr_data);
     #endif
 

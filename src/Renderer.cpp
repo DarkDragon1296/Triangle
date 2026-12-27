@@ -2,10 +2,9 @@
 
 namespace render {
 
-Renderer::Renderer(TrBatch &&triangles_, IntTrBatch &&int_tr_, IntSegBatch &&int_seg_,
+Renderer::Renderer(TrBatch &&triangles_, IntSegBatch &&int_seg_,
          Camera camera_, Shader &&shader_) 
     : triangles{std::move(triangles_)},
-      int_tr{std::move(int_tr_)},
       int_seg{std::move(int_seg_)},
       camera{camera_},
       shader{std::move(shader_)}
@@ -27,7 +26,7 @@ void Renderer::draw() const {
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(1.0f, 8.0f);
     glUniform1i(shader.get_uniform_location("isIntersection"), true);
-    int_tr.draw();
+    //int_tr.draw();
     int_seg.draw();
 
     glDisable(GL_POLYGON_OFFSET_FILL);

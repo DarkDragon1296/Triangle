@@ -1,9 +1,3 @@
-// TODO: тесты на винде
-// TODO: написать README
-// TODO: добавить константность параметров там, где необходимо
-// TODO: window size change bag
-// TODO: 405 elements in spiral test div by zero
-
 #include "Renderer.hpp"
 #include "Window.hpp"
 #include "Timer.hpp"
@@ -50,9 +44,10 @@ int run_app() {
         return EXIT_FAILURE;
     }
 
+    std::cout << "Int seg amount = " << objs.int_seg.size() << std::endl;
+
     Renderer renderer = {
         std::move(objs.tr_data.move_tr()),
-        std::move(objs.int_tr),
         std::move(objs.int_seg),
         Camera{},
         Shader{vshader_path, fshader_path},
