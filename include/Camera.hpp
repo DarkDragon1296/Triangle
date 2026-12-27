@@ -14,11 +14,11 @@ class Camera {
                   up(glm::normalize(glm::cross(right, dir))),
                 view(glm::lookAt(pos, pos + dir, up)) {}
 
-    float speed{0.1f};
+    float speed{10.0f};
     float yaw  {0.0f};
-    float yaw_speed{0.7f};
+    float yaw_speed{75.0f};
     float pitch{0.0f};
-    float pitch_speed{0.7f};
+    float pitch_speed{75.0f};
 
     glm::vec3 abs_up{0.0f, 1.0f,   0.0f};
     glm::vec3 target{0.0f, 0.0f,   1.0f}; // TODO: del
@@ -58,6 +58,6 @@ class Camera {
     }
 };
 
-void process_input(Window &window, Camera &cam);
+void process_input(Window &window, Camera &cam, float dt);
 
 }

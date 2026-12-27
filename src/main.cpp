@@ -26,8 +26,7 @@ int main(void) {
 }
 
 int run_app() {
-    Timer timer;
-    timer.get_start();
+    //timer.get_start();
 
     ObjsData objs{};
     TEST_OBJECTS(objs);
@@ -51,12 +50,19 @@ int run_app() {
         Shader{vshader_path, fshader_path},
     };
 
-    timer.get_end();
-    timer.get_delta();
-    std::cout << "Objs time = " << timer.delta << std::endl;
+    //timer.get_end();
+    //timer.get_delta();
+    //std::cout << "Objs time = " << timer.delta << std::endl;
+
+    Timer timer;
 
     while (!glfwWindowShouldClose(window.get())) {
-        process_input(window, renderer.camera);
+        timer.update_accumulator();
+
+        while(timer.can_step()) {
+            process_input(window, renderer.camera, timer.get_delta_time());
+            timer.take_step();
+        }
 
         renderer.clear();
         renderer.draw();

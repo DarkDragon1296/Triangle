@@ -74,7 +74,7 @@ target_sources(
   PRIVATE
     src/main.cpp   src/geometry.cpp src/glad.cpp 
     src/Shader.cpp src/Renderer.cpp src/Window.cpp
-    src/Camera.cpp src/test_generator.cpp
+    src/Camera.cpp src/test_generator.cpp src/Timer.cpp
 )
 
 target_link_libraries(
