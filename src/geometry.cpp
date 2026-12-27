@@ -7,13 +7,15 @@
 #include <algorithm>
 #include <iostream>
 
-//#define CALCULATE_SEGMENTS
+#define CALCULATE_SEGMENTS
 namespace gmt {
 
 static inline bool fequals(float a, float b);
 
 void calculate_intersections(ObjsData &obj) {
     size_t sz = obj.tr_data.get_size();
+    std::vector<uint8_t> intersection_bits(sz, 0);
+    int cnt = 0;
 
     obj.tr_data.srt.sort();
 
@@ -23,6 +25,13 @@ void calculate_intersections(ObjsData &obj) {
         for (size_t j = i + 1; j <= max_index; j++) {
             size_t i1 = obj.tr_data.srt.get_index(i); 
             size_t j1 = obj.tr_data.srt.get_index(j);
+
+            #ifndef CALCULATE_SEGMENTS
+                if (intersection_bits[i1] && intersection_bits[j1]) {
+                    cnt++;
+                    continue;
+                }
+            #endif
 
             if (obj.tr_data.bx[i1].dots[1][0] < obj.tr_data.bx[j1].dots[0][0] ||
                 obj.tr_data.bx[i1].dots[0][0] > obj.tr_data.bx[j1].dots[1][0] ||
@@ -38,14 +47,19 @@ void calculate_intersections(ObjsData &obj) {
                 continue;
             }
 
-            bool is_intersect = get_intersection_points(obj, i, j);
+            [[maybe_unused]] bool is_intersect = get_intersection_points(obj,
+                                                                        i1, j1);
 
-            if (is_intersect) {
-                /* Add some data to bit mask */
-                break;
-            }
+            #ifndef CALCULATE_SEGMENTS
+                if (is_intersect) {
+                    intersection_bits[i1] = 1;
+                    intersection_bits[j1] = 1;
+                }
+            #endif
         }
     }
+
+    std::cout << "skipped = " << cnt << std::endl;
 }
 
 size_t find_max_bx_index(const TrData &tr_data, size_t i) {

@@ -6,14 +6,14 @@
 namespace test_gen {
 
 enum TriangleTestProperties {
-    TRIANGLES_AMOUNT = 1000000,
+    TRIANGLES_AMOUNT = 1000,
     RADIUS_1 = 8,
     RADIUS_2 = -10,
     RADIUS_3 = 10,
-    OFFSET_1 = 10,
-    OFFSET_2 = 10,
-    DEG_ROTATION_1 = 10,
-    DEG_ROTATION_2 = 60
+    OFFSET_1 = 2,
+    OFFSET_2 = 2,
+    DEG_ROTATION_1 = 90,
+    DEG_ROTATION_2 = 180
 };
 
 enum TriangleSpiralPropeties{

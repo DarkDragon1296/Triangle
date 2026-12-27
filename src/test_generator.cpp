@@ -35,15 +35,17 @@ void generate_triangle_test(gmt::TrData &tr_data) {
 
         triangle.dots[0][0] = RADIUS_1 * glm::cos(rad_angle[0]);
         triangle.dots[0][1] = RADIUS_1 * glm::sin(rad_angle[0]);
-        triangle.dots[0][2] = OFFSET_1;
+        triangle.dots[0][2] = static_cast<float>(OFFSET_1) +
+                              static_cast<float>(i) / 400.0f;
 
         triangle.dots[1][0] = RADIUS_2 * glm::cos(rad_angle[1]);
         triangle.dots[1][1] = RADIUS_2 * glm::sin(rad_angle[1]);
-        triangle.dots[1][2] = OFFSET_2;
+        triangle.dots[1][2] = static_cast<float>(OFFSET_2) +
+                              static_cast<float>(i) / 500.0f;
 
         triangle.dots[2][0] = RADIUS_3 * glm::cos(rad_angle[2]);
         triangle.dots[2][1] = RADIUS_3 * glm::sin(rad_angle[2]);
-        triangle.dots[2][2] = 0.0f;
+        triangle.dots[2][2] = static_cast<float>(i) / 500.0f;
 
         tr_data.push_tr(triangle);
     }

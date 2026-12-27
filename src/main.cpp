@@ -44,8 +44,6 @@ int run_app() {
         return EXIT_FAILURE;
     }
 
-    std::cout << "Int seg amount = " << objs.int_seg.size() << std::endl;
-
     Renderer renderer = {
         std::move(objs.tr_data.move_tr()),
         std::move(objs.int_seg),
