@@ -12,43 +12,42 @@ namespace gmt {
 
 static inline bool fequals(float a, float b);
 
-void calculate_intersections(ObjsData &obj) {
-    size_t sz = obj.tr_data.get_size();
+ObjsData calculate_intersections(TrData &tr_data) {
+    ObjsData objs_data{};
+    size_t sz = tr_data.get_size();
     std::vector<uint8_t> intersection_bits(sz, 0);
-    int cnt = 0;
 
-    obj.tr_data.srt.sort();
+    tr_data.srt.sort();
 
     for (size_t i = 0; i < sz; i++) {
-        size_t max_index = find_max_bx_index(obj.tr_data, i);
+        size_t max_index = find_max_bx_index(tr_data, i);
 
         for (size_t j = i + 1; j <= max_index; j++) {
-            size_t i1 = obj.tr_data.srt.get_index(i); 
-            size_t j1 = obj.tr_data.srt.get_index(j);
+            size_t i1 = tr_data.srt.get_index(i); 
+            size_t j1 = tr_data.srt.get_index(j);
 
             #ifndef CALCULATE_SEGMENTS
-                if (intersection_bits[i1] && intersection_bits[j1]) {
-                    cnt++;
+                if (intersection_bits[i1] && intersection_bits[j1])
                     continue;
-                }
             #endif
 
-            if (obj.tr_data.bx[i1].dots[1][0] < obj.tr_data.bx[j1].dots[0][0] ||
-                obj.tr_data.bx[i1].dots[0][0] > obj.tr_data.bx[j1].dots[1][0] ||
-                obj.tr_data.bx[i1].dots[1][1] < obj.tr_data.bx[j1].dots[0][1] ||
-                obj.tr_data.bx[i1].dots[0][1] > obj.tr_data.bx[j1].dots[1][1])
+            if (tr_data.bx[i1].dots[1][0] < tr_data.bx[j1].dots[0][0] ||
+                tr_data.bx[i1].dots[0][0] > tr_data.bx[j1].dots[1][0] ||
+                tr_data.bx[i1].dots[1][1] < tr_data.bx[j1].dots[0][1] ||
+                tr_data.bx[i1].dots[0][1] > tr_data.bx[j1].dots[1][1])
             {
                 continue;
             }
 
-            if (halfspace_test(obj.tr_data.get_pl(i), obj.tr_data.get_tr(j)) ||
-                halfspace_test(obj.tr_data.get_pl(j), obj.tr_data.get_tr(i)))
+            if (halfspace_test(tr_data.get_pl(i), tr_data.get_tr(j)) ||
+                halfspace_test(tr_data.get_pl(j), tr_data.get_tr(i)))
             {
                 continue;
             }
 
-            [[maybe_unused]] bool is_intersect = get_intersection_points(obj,
-                                                                        i1, j1);
+            [[maybe_unused]]
+            bool is_intersect = get_intersection_points(tr_data, objs_data,
+                                                        i1, j1);
 
             #ifndef CALCULATE_SEGMENTS
                 if (is_intersect) {
@@ -59,7 +58,7 @@ void calculate_intersections(ObjsData &obj) {
         }
     }
 
-    std::cout << "skipped = " << cnt << std::endl;
+    return objs_data;
 }
 
 size_t find_max_bx_index(const TrData &tr_data, size_t i) {
@@ -83,16 +82,18 @@ size_t find_max_bx_index(const TrData &tr_data, size_t i) {
     return max_index;
 }
 
-bool get_intersection_points(ObjsData &objs, const size_t i1, const size_t i2) {
-    int dim = get_intersection_dim(objs.tr_data.get_pl(i1),
-                                   objs.tr_data.get_pl(i2));
+bool get_intersection_points(TrData tr_data, ObjsData &objs,
+                             const size_t i1, const size_t i2)
+{
+    int dim = get_intersection_dim(tr_data.get_pl(i1),
+                                   tr_data.get_pl(i2));
     if (dim == 1) {
         Segment3D segment;
-        bool is_exist = get_3d_segment(objs.tr_data, i1, i2, segment);
+        bool is_exist = get_3d_segment(tr_data, i1, i2, segment);
 
         #ifdef CALCULATE_SEGMENTS
             if (is_exist)
-                objs.int_seg.push_back(segment);
+                objs.int_segs.push_back(segment);
         #endif
 
         return true;

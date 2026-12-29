@@ -26,10 +26,9 @@ int main(void) {
 }
 
 int run_app() {
-    //timer.get_start();
+    double start_time = glfwGetTime();
 
-    ObjsData objs{};
-    TEST_OBJECTS(objs);
+    ObjsData objs = TEST_OBJECTS();
 
     std::optional<Window> opt = Window::create(WIDTH, HEIGHT, "triangles");
     if (!opt.has_value()) {
@@ -43,16 +42,19 @@ int run_app() {
         return EXIT_FAILURE;
     }
 
+    Camera camera{};
+
     Renderer renderer = {
-        std::move(objs.tr_data.move_tr()),
-        std::move(objs.int_seg),
-        Camera{},
+        camera,
         Shader{vshader_path, fshader_path},
     };
 
-    //timer.get_end();
-    //timer.get_delta();
-    //std::cout << "Objs time = " << timer.delta << std::endl;
+    //renderer.update_trs(objs.trs);
+    //renderer.update_int_trs(objs.int_trs);
+    //renderer.update_int_segs(objs.int_segs);
+
+    double end_time = glfwGetTime();
+    std::cout << "Objs time = " << end_time - start_time << "s" << std::endl;
 
     Timer timer;
 
@@ -60,12 +62,12 @@ int run_app() {
         timer.update_accumulator();
 
         while(timer.can_step()) {
-            process_input(window, renderer.camera, timer.get_delta_time());
+            process_input(window, camera, timer.get_delta_time());
             timer.take_step();
         }
 
         renderer.clear();
-        renderer.draw();
+        renderer.draw(objs, camera);
 
         glfwSwapBuffers(window.get());
         glfwPollEvents();

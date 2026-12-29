@@ -6,16 +6,17 @@ namespace test_gen {
 
 using namespace gmt;
 
-void TEST_OBJECTS(ObjsData &objs_data) {
+ObjsData TEST_OBJECTS() {
+    TrData tr_data{};
     #if 1
-    generate_triangle_test(objs_data.tr_data);
+    generate_triangle_test(tr_data);
     #endif
 
     #if 0
     generate_triangle_field(objs_data.tr_data);
     #endif
 
-    calculate_intersections(objs_data);
+    return calculate_intersections(tr_data);
 }
 
 void generate_triangle_test(gmt::TrData &tr_data) {

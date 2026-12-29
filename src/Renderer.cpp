@@ -2,16 +2,12 @@
 
 namespace render {
 
-Renderer::Renderer(TrBatch &&triangles_, IntSegBatch &&int_seg_,
-         Camera camera_, Shader &&shader_) 
-    : triangles{std::move(triangles_)},
-      int_seg{std::move(int_seg_)},
-      camera{camera_},
-      shader{std::move(shader_)}
+Renderer::Renderer(const Camera &camera_, Shader &&shader_)
+    : shader{std::move(shader_)}
 {
-    configure_gl_state  ();
+    configure_gl_state();
     shader.use();
-    init_matrices();
+    init_matrices(camera_);
 }
 
 void Renderer::clear() const {
@@ -19,19 +15,18 @@ void Renderer::clear() const {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-void Renderer::draw() const {
+void Renderer::draw(const gmt::ObjsData &objs, const Camera &camera) {
     shader.use();
-    apply_camera();
+    apply_camera(camera);
 
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(1.0f, 8.0f);
     glUniform1i(shader.get_uniform_location("isIntersection"), true);
-    //int_tr.draw();
-    int_seg.draw();
+    int_segs.draw(objs.int_segs);
 
     glDisable(GL_POLYGON_OFFSET_FILL);
     glUniform1i(shader.get_uniform_location("isIntersection"), false);
-    triangles.draw();
+    trs.draw(objs.trs);
 }
 
 void Renderer::configure_gl_state() const {
@@ -41,13 +36,13 @@ void Renderer::configure_gl_state() const {
     glEnable(GL_LINE_SMOOTH);
 }
 
-void Renderer::apply_camera() const {
+void Renderer::apply_camera(const Camera &camera) const {
     glUniformMatrix4fv(shader.get_uniform_location("view"), 
                        1, GL_FALSE, glm::value_ptr(camera.view));
 }
 
 
-void Renderer::init_matrices() const {
+void Renderer::init_matrices(const Camera &camera) const {
     glm::mat4 projection = glm::perspective(glm::radians(45.0f),
                                             (float)WIDTH / (float)HEIGHT,
                                             0.1f, 100.0f);
@@ -55,7 +50,7 @@ void Renderer::init_matrices() const {
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::rotate(model, glm::radians(0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
 
-    apply_camera();
+    apply_camera(camera);
     glUniformMatrix4fv(shader.get_uniform_location("model"), 
                        1, GL_FALSE, glm::value_ptr(model));
     glUniformMatrix4fv(shader.get_uniform_location("projection"), 

@@ -113,13 +113,15 @@ class TrData {
 };
 
 struct ObjsData {
-    TrData tr_data;
-    std::vector<Triangle> int_tr;
-    std::vector<Segment3D> int_seg;
+    std::vector<Triangle> trs{};
+    std::vector<Triangle> int_trs{};
+    std::vector<Segment3D> int_segs{};
 };
 
-void calculate_intersections(ObjsData &objs);
-bool get_intersection_points(ObjsData &objs, const size_t i1, const size_t i2);
+ObjsData calculate_intersections(TrData &tr_data);
+bool get_intersection_points(TrData tr_data, ObjsData &objs,
+                             const size_t i1, const size_t i2);
+
 int  get_intersection_dim   (const Plane pl1, const Plane pl2);
 bool get_3d_segment         (const TrData &tr_data, const size_t i1,
                              const size_t i2, Segment3D &seg_3d);
