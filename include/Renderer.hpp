@@ -11,9 +11,10 @@ class Renderer {
     using TrBatch     = RenderableBatch<gmt::Triangle,  GL_TRIANGLES>;
     using IntSegBatch = RenderableBatch<gmt::Segment3D, GL_LINES>;
 
-    TrBatch trs;
-    TrBatch int_trs;
-    IntSegBatch int_segs;
+    TrBatch trs{};
+    TrBatch int_trs{};
+    IntSegBatch int_segs{};
+
     Shader shader;
     float saved_aspect{};
 

@@ -34,19 +34,19 @@ void generate_triangle_test(gmt::TrData &tr_data) {
         rad_angle[1] = glm::radians(deg_angle[1]); 
         rad_angle[2] = glm::radians(deg_angle[2]); 
 
-        triangle.dots[0][0] = RADIUS_1 * glm::cos(rad_angle[0]);
-        triangle.dots[0][1] = RADIUS_1 * glm::sin(rad_angle[0]);
-        triangle.dots[0][2] = static_cast<float>(OFFSET_1) +
-                              static_cast<float>(i) / 400.0f;
+        triangle.vertices[0].pos[0] = RADIUS_1 * glm::cos(rad_angle[0]);
+        triangle.vertices[0].pos[1] = RADIUS_1 * glm::sin(rad_angle[0]);
+        triangle.vertices[0].pos[2] = static_cast<float>(OFFSET_1) +
+                                      static_cast<float>(i) / 400.0f;
 
-        triangle.dots[1][0] = RADIUS_2 * glm::cos(rad_angle[1]);
-        triangle.dots[1][1] = RADIUS_2 * glm::sin(rad_angle[1]);
-        triangle.dots[1][2] = static_cast<float>(OFFSET_2) +
-                              static_cast<float>(i) / 500.0f;
+        triangle.vertices[1].pos[0] = RADIUS_2 * glm::cos(rad_angle[1]);
+        triangle.vertices[1].pos[1] = RADIUS_2 * glm::sin(rad_angle[1]);
+        triangle.vertices[1].pos[2] = static_cast<float>(OFFSET_2) +
+                                      static_cast<float>(i) / 500.0f;
 
-        triangle.dots[2][0] = RADIUS_3 * glm::cos(rad_angle[2]);
-        triangle.dots[2][1] = RADIUS_3 * glm::sin(rad_angle[2]);
-        triangle.dots[2][2] = static_cast<float>(i) / 500.0f;
+        triangle.vertices[2].pos[0] = RADIUS_3 * glm::cos(rad_angle[2]);
+        triangle.vertices[2].pos[1] = RADIUS_3 * glm::sin(rad_angle[2]);
+        triangle.vertices[2].pos[2] = static_cast<float>(i) / 500.0f;
 
         tr_data.push_tr(triangle);
     }
@@ -58,17 +58,17 @@ void generate_triangle_field(gmt::TrData &tr_data) {
         float angle = glm::radians(float(ANGLE_STEP * i));
         float r = 0.05f * float(i);
 
-        triangle.dots[0][0] = 1.2f * r * glm::cos(angle);
-        triangle.dots[0][2] = 1.2f * r * glm::sin(angle);
-        triangle.dots[0][1] = 0.0f;
+        triangle.vertices[0].pos[0] = 1.2f * r * glm::cos(angle);
+        triangle.vertices[0].pos[2] = 1.2f * r * glm::sin(angle);
+        triangle.vertices[0].pos[1] = 0.0f;
 
-        triangle.dots[1][0] = r * glm::cos(angle);
-        triangle.dots[1][2] = r * glm::sin(angle);
-        triangle.dots[1][1] = 0.01f * float(i);
+        triangle.vertices[1].pos[0] = r * glm::cos(angle);
+        triangle.vertices[1].pos[2] = r * glm::sin(angle);
+        triangle.vertices[1].pos[1] = 0.01f * float(i);
 
-        triangle.dots[2][0] = 1.3f * r * glm::cos(angle);
-        triangle.dots[2][2] = 1.3f * r * glm::sin(angle);
-        triangle.dots[2][1] = 0.02f * float(i);
+        triangle.vertices[2].pos[0] = 1.3f * r * glm::cos(angle);
+        triangle.vertices[2].pos[2] = 1.3f * r * glm::sin(angle);
+        triangle.vertices[2].pos[1] = 0.02f * float(i);
 
         tr_data.push_tr(triangle);
     }

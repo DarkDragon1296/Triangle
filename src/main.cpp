@@ -49,10 +49,6 @@ int run_app() {
         Shader{vshader_path, fshader_path},
     };
 
-    //renderer.update_trs(objs.trs);
-    //renderer.update_int_trs(objs.int_trs);
-    //renderer.update_int_segs(objs.int_segs);
-
     double end_time = glfwGetTime();
     std::cout << "Objs time = " << end_time - start_time << "s" << std::endl;
 

@@ -14,8 +14,13 @@ struct Line {
     glm::vec3 e;
 };
 
+struct Vertex {
+    glm::vec3 pos{};
+    glm::vec3 n{};
+};
+
 struct Triangle {
-    glm::vec3 dots[3];
+    Vertex vertices[3];
 };
 
 struct Plane {
@@ -23,10 +28,10 @@ struct Plane {
     float offset{};
 
     Plane(const Triangle &tr) { 
-        glm::vec3 a  = tr.dots[1] - tr.dots[0];
-        glm::vec3 b  = tr.dots[2] - tr.dots[0];
-        n      = glm::normalize(glm::cross(a, b));
-        offset = glm::dot(n, tr.dots[0]);
+        glm::vec3 a  = tr.vertices[1].pos - tr.vertices[0].pos;
+        glm::vec3 b  = tr.vertices[2].pos - tr.vertices[0].pos;
+        n      = glm::normalize(glm::cross(a, b)); // TODO: optimize
+        offset = glm::dot(n, tr.vertices[0].pos);
     }
 };
 
@@ -42,12 +47,24 @@ struct Box { // TODO: hide values
     glm::vec3 dots[2]{};
 
     Box(const Triangle &tr) {
-        dots[0][0] = std::min({tr.dots[0][0], tr.dots[1][0], tr.dots[2][0]});
-        dots[0][1] = std::min({tr.dots[0][1], tr.dots[1][1], tr.dots[2][1]});
-        dots[0][2] = std::min({tr.dots[0][2], tr.dots[1][2], tr.dots[2][2]});
-        dots[1][0] = std::max({tr.dots[0][0], tr.dots[1][0], tr.dots[2][0]});
-        dots[1][1] = std::max({tr.dots[0][1], tr.dots[1][1], tr.dots[2][1]});
-        dots[1][2] = std::max({tr.dots[0][2], tr.dots[1][2], tr.dots[2][2]});
+        dots[0][0] = std::min({tr.vertices[0].pos[0],
+                               tr.vertices[1].pos[0],
+                               tr.vertices[2].pos[0]});
+        dots[0][1] = std::min({tr.vertices[0].pos[1],
+                               tr.vertices[1].pos[1],
+                               tr.vertices[2].pos[1]});
+        dots[0][2] = std::min({tr.vertices[0].pos[2],
+                               tr.vertices[1].pos[2],
+                               tr.vertices[2].pos[2]});
+        dots[1][0] = std::max({tr.vertices[0].pos[0],
+                               tr.vertices[1].pos[0],
+                               tr.vertices[2].pos[0]});
+        dots[1][1] = std::max({tr.vertices[0].pos[1],
+                               tr.vertices[1].pos[1],
+                               tr.vertices[2].pos[1]});
+        dots[1][2] = std::max({tr.vertices[0].pos[2],
+                               tr.vertices[1].pos[2],
+                               tr.vertices[2].pos[2]});
     }
 };
 

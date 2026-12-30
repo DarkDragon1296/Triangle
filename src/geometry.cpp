@@ -122,7 +122,8 @@ bool halfspace_test(const Plane &pl_divider, const Triangle &tr_subject) {
     bool in_left_halfspace = false;
 
     for (uint i = 0; i < 3; i++) {
-        float plane_equation_res = glm::dot(pl_divider.n, tr_subject.dots[i]) -
+        float plane_equation_res = glm::dot(pl_divider.n,
+                                            tr_subject.vertices[i].pos) -
                                             pl_divider.offset;
 
         if (fequals(plane_equation_res, 0.0f))
@@ -209,7 +210,8 @@ bool get_line(const Plane &pl1, const Plane &pl2, Line &line) {
 }
 
 bool get_1d_segment(const Triangle &tr, const Line &line, Segment1D &seg) {
-    glm::vec3 n = glm::cross(tr.dots[1] - tr.dots[0], tr.dots[2] - tr.dots[0]);
+    glm::vec3 n = glm::cross(tr.vertices[1].pos - tr.vertices[0].pos,
+                             tr.vertices[2].pos - tr.vertices[0].pos);
     glm::vec3 perp = glm::cross(n, line.e);
     float perp_len = glm::length(perp);
 
@@ -220,7 +222,7 @@ bool get_1d_segment(const Triangle &tr, const Line &line, Segment1D &seg) {
 
     float sides[3];
     for (int i = 0; i < 3; ++i)
-        sides[i] = glm::dot(tr.dots[i] - line.offset, perp);
+        sides[i] = glm::dot(tr.vertices[i].pos - line.offset, perp);
 
     if (!fequals(sides[0], 0.0f) &&
         !fequals(sides[1], 0.0f) &&
@@ -240,11 +242,12 @@ bool get_1d_segment(const Triangle &tr, const Line &line, Segment1D &seg) {
         float sa = sides[i], sb = sides[j];
 
         if (fequals(sa, 0.0f)) {
-            ts[cnt] = glm::dot(tr.dots[i] - line.offset, line.e) / dd;
+            ts[cnt] = glm::dot(tr.vertices[i].pos - line.offset, line.e) / dd;
             cnt++;
         } else if (!fequals(sb, 0.0f) && sa * sb < 0) {
             float s = sa / (sa - sb);
-            glm::vec3 P = tr.dots[i] + s * (tr.dots[j] - tr.dots[i]);
+            glm::vec3 P = tr.vertices[i].pos + s * (tr.vertices[j].pos -
+                                                    tr.vertices[i].pos);
             ts[cnt] = glm::dot(P - line.offset, line.e) / dd;
             cnt++;
         }
