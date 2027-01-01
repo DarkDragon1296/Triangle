@@ -28,7 +28,17 @@ int main(void) {
 int run_app() {
     double start_time = glfwGetTime();
 
-    ObjsData objs = TEST_OBJECTS();
+    //ObjsData objs = TEST_OBJECTS();
+    ObjsData objs{};
+    Triangle tr;
+    tr.vertices[0].pos = glm::vec3(0.0f, 0.0f, 0.0f);
+    tr.vertices[1].pos = glm::vec3(5.0f, 5.0f, 0.0f);
+    tr.vertices[2].pos = glm::vec3(0.0f, 5.0f, 0.0f);
+    tr.vertices[0].n = glm::normalize(glm::cross(tr.vertices[1].pos - tr.vertices[0].pos,
+                                                 tr.vertices[2].pos - tr.vertices[0].pos));
+    tr.vertices[1].n = tr.vertices[0].n;
+    tr.vertices[2].n = tr.vertices[0].n;
+    objs.trs.push_back(tr);
 
     std::optional<Window> opt = Window::create(WIDTH, HEIGHT, "triangles");
     if (!opt.has_value()) {

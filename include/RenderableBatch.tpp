@@ -101,7 +101,7 @@ void RenderableBatch<T, MODE>::bind_buffer_data(const std::vector<T> &batch) {
                               reinterpret_cast<void *>
                               (offsetof(gmt::Vertex, pos)));
 
-        glVertexAttribPointer(1, 1, GL_FLOAT, GL_FALSE, sizeof(gmt::Vertex),
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(gmt::Vertex),
                             reinterpret_cast<void *>
                             (offsetof(gmt::Vertex, n)));
 
@@ -112,8 +112,6 @@ void RenderableBatch<T, MODE>::bind_buffer_data(const std::vector<T> &batch) {
     {
         static_assert(false, "Unknown render mode");
     }
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
 }
 
 
