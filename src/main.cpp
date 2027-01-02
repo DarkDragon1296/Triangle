@@ -28,17 +28,7 @@ int main(void) {
 int run_app() {
     double start_time = glfwGetTime();
 
-    //ObjsData objs = TEST_OBJECTS();
-    ObjsData objs{};
-    Triangle tr;
-    tr.vertices[0].pos = glm::vec3(0.0f, 0.0f, 0.0f);
-    tr.vertices[1].pos = glm::vec3(5.0f, 5.0f, 0.0f);
-    tr.vertices[2].pos = glm::vec3(0.0f, 5.0f, 0.0f);
-    tr.vertices[0].n = glm::normalize(glm::cross(tr.vertices[1].pos - tr.vertices[0].pos,
-                                                 tr.vertices[2].pos - tr.vertices[0].pos));
-    tr.vertices[1].n = tr.vertices[0].n;
-    tr.vertices[2].n = tr.vertices[0].n;
-    objs.trs.push_back(tr);
+    ObjsData objs = TEST_OBJECTS();
 
     std::optional<Window> opt = Window::create(WIDTH, HEIGHT, "triangles");
     if (!opt.has_value()) {
@@ -51,6 +41,8 @@ int run_app() {
         std::cout << "Failed to initialize GLAD" << std::endl;
         return EXIT_FAILURE;
     }
+
+    std::cout << "int = " << objs.int_trs.size() << ", tr = " << objs.trs.size() << std::endl;
 
     Camera camera{};
 

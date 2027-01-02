@@ -21,8 +21,6 @@ void Renderer::draw(const gmt::ObjsData &objs, const Camera &camera) {
 
     glEnable(GL_POLYGON_OFFSET_FILL);
     glPolygonOffset(1.0f, 8.0f);
-    glUniform1i(shader.get_uniform_location("isIntersection"), true);
-    int_segs.draw(objs.int_segs);
 
     glDisable(GL_POLYGON_OFFSET_FILL);
     glUniform1i(shader.get_uniform_location("isIntersection"), false);
@@ -33,7 +31,12 @@ void Renderer::draw(const gmt::ObjsData &objs, const Camera &camera) {
     glUniform3f(shader.get_uniform_location("viewPos"), camera.pos[0],
                                                         camera.pos[1],
                                                         camera.pos[2]);
+
     trs.draw(objs.trs);
+
+    glUniform1i(shader.get_uniform_location("isIntersection"), true);
+    trs.draw(objs.int_trs);
+    int_segs.draw(objs.int_segs);
 }
 
 void Renderer::configure_gl_state() const {

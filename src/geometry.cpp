@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <iostream>
 
-#define CALCULATE_SEGMENTS
+//#define CALCULATE_SEGMENTS
 namespace gmt {
 
 static inline bool fequals(float a, float b);
@@ -19,6 +19,11 @@ ObjsData calculate_intersections(TrData &tr_data) {
 
     tr_data.srt.sort();
 
+    int cnt1 = 0;
+    int cnt2 = 0;
+    int cnt3 = 0;
+    int cnt4 = 0;
+
     for (size_t i = 0; i < sz; i++) {
         size_t max_index = find_max_bx_index(tr_data, i);
 
@@ -26,10 +31,14 @@ ObjsData calculate_intersections(TrData &tr_data) {
             size_t i1 = tr_data.srt.get_index(i); 
             size_t j1 = tr_data.srt.get_index(j);
 
+            cnt1++;
+
             #ifndef CALCULATE_SEGMENTS
                 if (intersection_bits[i1] && intersection_bits[j1])
                     continue;
             #endif
+
+            cnt2++;
 
             if (tr_data.bx[i1].dots[1][0] < tr_data.bx[j1].dots[0][0] ||
                 tr_data.bx[i1].dots[0][0] > tr_data.bx[j1].dots[1][0] ||
@@ -39,11 +48,15 @@ ObjsData calculate_intersections(TrData &tr_data) {
                 continue;
             }
 
-            if (halfspace_test(tr_data.get_pl(i), tr_data.get_tr(j)) ||
-                halfspace_test(tr_data.get_pl(j), tr_data.get_tr(i)))
+            cnt3++;
+
+            if (halfspace_test(tr_data.get_tr(i), tr_data.get_tr(j)) ||
+                halfspace_test(tr_data.get_tr(j), tr_data.get_tr(i)))
             {
                 continue;
             }
+
+            cnt4++;
 
             [[maybe_unused]]
             bool is_intersect = get_intersection_points(tr_data, objs_data,
@@ -57,6 +70,16 @@ ObjsData calculate_intersections(TrData &tr_data) {
             #endif
         }
     }
+
+    for (size_t i = 0; i < sz; i++) {
+        if(intersection_bits[i] == 1) {
+            objs_data.int_trs.push_back(tr_data.get_tr(i));
+        } else {
+            objs_data.trs.push_back(tr_data.get_tr(i));
+        }
+    }
+
+    std::cout << cnt1 << " " << cnt2 << " " << cnt3 << " " << cnt4 << std::endl;
 
     return objs_data;
 }
@@ -85,10 +108,11 @@ size_t find_max_bx_index(const TrData &tr_data, size_t i) {
 bool get_intersection_points(TrData tr_data, ObjsData &objs,
                              const size_t i1, const size_t i2)
 {
-    int dim = get_intersection_dim(tr_data.get_pl(i1),
-                                   tr_data.get_pl(i2));
+    int dim = get_intersection_dim(tr_data.get_tr(i1),
+                                   tr_data.get_tr(i2));
     if (dim == 1) {
         Segment3D segment;
+        [[maybe_unused]]
         bool is_exist = get_3d_segment(tr_data, i1, i2, segment);
 
         #ifdef CALCULATE_SEGMENTS
@@ -112,19 +136,21 @@ bool get_int_triangle(const TrData &tr_data, const size_t i1, const size_t i2,
     get_int_tr_dots(tr_data, i1, i2, dots);
 
     #endif
+
+    // TODO: return?
 }
 
 /// Returns 'true' if halfspace_test has 
 /// determined that subject is entirely in one 
 /// of the halfspaces created by divider
-bool halfspace_test(const Plane &pl_divider, const Triangle &tr_subject) {
+bool halfspace_test(const Triangle &tr_divider, const Triangle &tr_subject) {
     bool first_iteration   = true;
     bool in_left_halfspace = false;
 
     for (uint i = 0; i < 3; i++) {
-        float plane_equation_res = glm::dot(pl_divider.n,
-                                            tr_subject.vertices[i].pos) -
-                                            pl_divider.offset;
+        float plane_equation_res = glm::dot(tr_divider.vertices[0].n,
+                                            tr_subject.vertices[i].pos -
+                                            tr_divider.vertices[i].pos); // TODO: if I pre-calculate it?
 
         if (fequals(plane_equation_res, 0.0f))
             return false;
@@ -134,7 +160,7 @@ bool halfspace_test(const Plane &pl_divider, const Triangle &tr_subject) {
                 return false;
 
             in_left_halfspace = true;
-        } else /* (plane_equation_res > 0.0f) */ {
+        } else {
             if (!first_iteration && in_left_halfspace)
                 return false;
 
@@ -147,14 +173,18 @@ bool halfspace_test(const Plane &pl_divider, const Triangle &tr_subject) {
     return true;
 }
 
-int get_intersection_dim(const Plane pl1, const Plane pl2) {
-    float cross_value = glm::length(glm::cross(pl1.n, pl2.n));
+int get_intersection_dim(const Triangle &tr1, const Triangle &tr2) {
+    float cross_value = glm::length(glm::dot(tr1.vertices[0].n,
+                                             tr2.vertices[1].n));
 
-    if (!fequals(cross_value, 0.0f))
+    if (fequals(!cross_value, 1.0f))
         return 1;
 
-    if (!fequals(pl1.offset - pl2.offset, 0.0f))
+    if (!fequals(glm::dot(tr1.vertices[0].n, tr2.vertices[0].pos -
+                                             tr1.vertices[0].pos), 0.0f))
+    {
         return 0;
+    }
 
     return 2;
 }
@@ -164,7 +194,7 @@ bool get_3d_segment(const TrData &tr_data, const size_t i1,
 {
     Segment1D seg1{}, seg2{}, seg_1d_res{};
     Line line{};
-    bool is_line_exist = get_line(tr_data.get_pl(i1), tr_data.get_pl(i2), line);
+    bool is_line_exist = get_line(tr_data.get_tr(i1), tr_data.get_tr(i2), line);
 
     if (!is_line_exist)
         return false;
@@ -187,24 +217,29 @@ bool get_3d_segment(const TrData &tr_data, const size_t i1,
     return true;
 }
 
-bool get_line(const Plane &pl1, const Plane &pl2, Line &line) {
-    glm::vec3 e = glm::cross(pl1.n, pl2.n);
+bool get_line(const Triangle &tr1, const Triangle &tr2, Line &line) {
+    glm::vec3 e = glm::cross(tr1.vertices[0].n, tr2.vertices[0].n);
     float len   = glm::length(e);
 
     if (fequals(len, 0.0f))
         return false;
 
     line.e = e / len;
-    float dot_value = glm::dot(pl1.n, pl2.n);
+    float dot_value = glm::dot(tr1.vertices[0].n, tr2.vertices[0].n);
     float det = float(pow(len, 2.0f));
 
     if (fequals(det, 0.0f))
         return false;
 
-    float a = (pl1.offset - pl2.offset * dot_value) / det;
-    float b = (pl2.offset - pl1.offset * dot_value) / det;
+    float a = (glm::dot(tr1.vertices[0].n, tr1.vertices[0].pos) -
+               glm::dot(tr2.vertices[0].n, tr2.vertices[0].pos) * dot_value) /
+               det;
 
-    line.offset = a * pl1.n + b * pl2.n;
+    float b = (glm::dot(tr2.vertices[0].n, tr2.vertices[0].pos) -
+               glm::dot(tr1.vertices[0].n, tr1.vertices[0].pos) * dot_value) /
+               det;
+
+    line.offset = a * tr1.vertices[0].n + b * tr2.vertices[0].n;
 
     return true;
 }

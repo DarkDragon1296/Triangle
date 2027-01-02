@@ -6,7 +6,7 @@
 namespace test_gen {
 
 enum TriangleTestProperties {
-    TRIANGLES_AMOUNT = 1000,
+    TRIANGLES_AMOUNT = 10000,
     RADIUS_1 = 8,
     RADIUS_2 = -10,
     RADIUS_3 = 10,

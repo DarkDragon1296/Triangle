@@ -27,12 +27,8 @@ struct Plane {
     glm::vec3 n{};
     float offset{};
 
-    Plane(const Triangle &tr) { 
-        glm::vec3 a  = tr.vertices[1].pos - tr.vertices[0].pos;
-        glm::vec3 b  = tr.vertices[2].pos - tr.vertices[0].pos;
-        n      = glm::normalize(glm::cross(a, b)); // TODO: optimize
-        offset = glm::dot(n, tr.vertices[0].pos);
-    }
+    private:
+
 };
 
 struct Segment3D {
@@ -94,7 +90,6 @@ class SortValue {
 };
 
 class TrData {
-    std::vector<Plane>    pl{};
     std::vector<Triangle> tr{};
 
     public:
@@ -102,26 +97,21 @@ class TrData {
     std::vector<Box> bx{};
     SortValue srt{};
 
-    void push_tr(Triangle triangle) {
+    void push_tr(const Triangle &triangle) {
+        size_t i = tr.size();
+
         tr.push_back(triangle);
-        pl.push_back(Plane{triangle});
         bx.push_back(Box  {triangle});
-        srt.push_value(bx[bx.size() - 1].dots[0][2]);
+        srt.push_value(bx[i].dots[0][2]);
+
+        tr[i].vertices[0].n = glm::normalize(glm::cross(tr[i].vertices[1].pos -
+                                                        tr[i].vertices[0].pos,
+                                                        tr[i].vertices[2].pos -
+                                                        tr[i].vertices[0].pos));
     }
 
     const Triangle &get_tr(size_t i) const & {
         return tr[srt.get_index(i)];
-    }
-
-    const Plane &get_pl(size_t i) const & {
-        return pl[srt.get_index(i)];
-    }
-
-    std::vector<Triangle> &&move_tr(void) {
-        pl.clear();
-        bx.clear();
-        srt.clear();
-        return std::move(tr);
     }
 
     size_t get_size(void) const {
@@ -139,10 +129,10 @@ ObjsData calculate_intersections(TrData &tr_data);
 bool get_intersection_points(TrData tr_data, ObjsData &objs,
                              const size_t i1, const size_t i2);
 
-int  get_intersection_dim   (const Plane pl1, const Plane pl2);
+int get_intersection_dim(const Triangle &tr1, const Triangle &tr2);
 bool get_3d_segment         (const TrData &tr_data, const size_t i1,
                              const size_t i2, Segment3D &seg_3d);
-bool get_line               (const Plane &tr1, const Plane &tr2, Line &line);
+bool get_line(const Triangle &tr1, const Triangle &tr2, Line &line);
 bool get_1d_segment         (const Triangle &tr, const Line &line, Segment1D &seg1);
 bool get_1d_intersection_segment(Segment1D seg1, Segment1D seg2,
                                  Segment1D &seg_res); // TODO: another name?
@@ -154,7 +144,7 @@ bool get_int_triangle(const TrData &tr_data, const size_t i1, const size_t i2,
 void print_vec3(glm::vec3 v);
 
 void sort_segment_points(Segment1D &seg);
-bool halfspace_test(const Plane &pl_divider, const Triangle &tr_subject);
+bool halfspace_test(const Triangle &tr_divider, const Triangle &tr_subject);
 size_t find_max_bx_index(const TrData &tr_data, size_t i);
 
 }
